@@ -9,6 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import cores
 from .assays import ASSAY_PROTOCOL, format_summary
 from .game import DEFAULT, ELEMENTS, TASKS, load_world
 from .runner import contract, play, reference, replay
@@ -27,7 +28,7 @@ def execute():
         p.add_argument(
             "--world",
             default=DEFAULT,
-            help="Path to realm.json, or survey for the 660-column map",
+            help="Path to realm.json or cores.json, survey for the dense map, cores for boreholes",
         )
         if command == "diagnose":
             p.add_argument(
@@ -89,6 +90,10 @@ def execute():
         for path in args.logs:
             print(path, replay(world, path))
         return
+    if cores.is_survey(world):
+        if args.assay_cycle or args.task not in (None, "prospect"):
+            parser.error("core surveys support prospect with optional --rotate only")
+        args.task = "prospect"
     if args.task is None:
         args.task = "all" if args.cmd == "demo" and not args.assay_cycle else "prospect"
     if args.assay_cycle and args.task != "prospect":
@@ -163,6 +168,10 @@ def execute():
         }
         for s in jobs
     ]
+
+    if cores.is_survey(world):
+        for slot in summary:
+            slot["protocol"] = cores.PROTOCOL
 
     if args.assay_cycle:
         for spec, slot in zip(jobs, summary):

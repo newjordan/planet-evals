@@ -6,7 +6,7 @@ Planet Evals is a Python benchmark for models that must plan, gather evidence an
 
 ## Run in a minute
 
-Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.4.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both maps and has no third-party runtime dependencies. Try a scripted run, then play by hand.
+Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.5.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both surface maps and a survey of 70 boreholes and has no third-party runtime dependencies. Try a scripted run, then play by hand.
 
 ```sh
 python3 worldeval.pyz demo --task prospect --element Cu
@@ -28,7 +28,22 @@ python3 worldeval.pyz replay runs/first/*.jsonl
 - The full default suite makes up to **103 model calls**. A single standard prospecting mission makes up to six. The runner never retries automatically.
 - Each run writes one JSONL trace per expedition and a `summary.json`. Use a new output directory each time. Replay runs entirely offline.
 
-From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.4.0) for the `worldeval` command.
+From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.5.0) for the `worldeval` command.
+
+## Can a model recover rock from 137 metres down?
+
+Use `--world cores` to lower a probe through three rock layers of the [simulated planet](https://github.com/newjordan/world-physics/releases/download/v0.5.0/chemistry-22-24.html). Each remote scan takes a turn. Travel spends fuel in both directions. You can take one sample.
+
+```sh
+python3 worldeval.pyz demo --world cores --element Cu --out runs/drill
+python3 worldeval.pyz diagnose --world cores runs/drill
+python3 worldeval.pyz run --world cores --model my-model --element Cu --rotate --out runs/my-drill
+python3 worldeval.pyz diagnose --world cores runs/my-drill
+```
+
+The copper target is a bed of volcanic sandstone just **1.21 metres thick**. A direct round trip costs all 28 fuel units. Stop at the shallowest bed first and the trip costs 29, even if you knew which bed to sample. The three labelings take at most 18 model calls. Use `--element all --rotate` for 42 missions and up to 252 calls.
+
+The report separates scanning, choosing the right depth, collecting rock and delivering it. [See what happened with two local models](docs/CORES.md) or [read the selection rules](docs/PROTOCOL.md#underground-prospecting).
 
 ## Does a model follow the readings?
 
@@ -79,17 +94,19 @@ python3 -m worldeval run --model my-model --structured --element Cu --rotate --t
 
 The last command plays three layouts with each site relabeled A, B and C. The geology and the fuel budget stay fixed within each group. Look for a model that follows its copper measurements across all three labelings. A player that always picks A can win just one of the three. `--trial 5` starts at layout 5. Different layouts can overlap.
 
-**First local runs** across both maps gave Gemma 4 12B 15 passes in 33 missions and Phi mini MoE 0 in 33. An observation-only script passed all 33. These are development examples on one public seed. [See the actions, failures and serving details](docs/PILOT.md) before interpreting the counts.
+**First local runs** across both surface maps gave Gemma 4 12B 15 passes in 33 missions and Phi mini MoE 0 in 33. An observation-only script passed all 33. These are development examples on one public seed. [See the actions, failures and serving details](docs/PILOT.md) before interpreting the counts.
 
 ## Bring your own map
 
-The Python runner includes both maps. To try a new world, export a `realm.json` with [World Physics](https://github.com/newjordan/world-physics#chemistry) and pass the file to the runner.
+For surface expeditions, export a `realm.json` with [World Physics](https://github.com/newjordan/world-physics#chemistry) and pass the file to the runner.
 
 ```sh
 python3 -m worldeval demo --world /path/to/realm.json --task prospect --element Cu
 ```
 
-A new seed may lack a feasible mission. Every requested case goes through a scripted player before the first model call. The two bundled maps come from the original [v0.1.0 release](https://github.com/newjordan/world-physics/releases/tag/v0.1.0). Their bytes and protocol are unchanged so the original traces still replay. See the [simulation notes](https://github.com/newjordan/world-physics/blob/main/docs/SIMULATOR.md) for the physical assumptions and calibration limits.
+For a borehole, pass `--world cores.json` using the survey from the same [World Physics chemistry command](https://github.com/newjordan/world-physics/blob/v0.5.0/docs/CHEMISTRY.md#generate-and-share). A single JSON core saved from the chemical atlas also works if three beds qualify. Pass the identical file to `diagnose` and `replay`. The built-in `cores` survey is the [published World 22 export](https://github.com/newjordan/world-physics/releases/download/v0.5.0/cores-22-24.json).
+
+A new seed may lack a feasible mission. Every requested case goes through a scripted player before the first model call. The two bundled surface maps come from the original [v0.1.0 release](https://github.com/newjordan/world-physics/releases/tag/v0.1.0). Their bytes and protocol are unchanged so the original traces still replay. See the [simulation notes](https://github.com/newjordan/world-physics/blob/main/docs/SIMULATOR.md) for the physical assumptions and calibration limits.
 
 ## Optional reaction lab
 

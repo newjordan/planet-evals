@@ -11,6 +11,8 @@ import math
 from importlib.resources import files
 from pathlib import Path
 
+from . import cores
+
 FIXTURES = files("worldeval").joinpath("fixtures")
 DEFAULT = FIXTURES.joinpath("realm-22-n24.json")
 SURVEY = FIXTURES.joinpath("realm-22.json")
@@ -42,10 +44,16 @@ PROTOCOL = "expedition-v2"
 
 
 def load_world(path=DEFAULT):
+    if path == "cores":
+        path = FIXTURES.joinpath("cores-22-24.json")
     if path == "survey":
         path = SURVEY
     raw = (Path(path) if isinstance(path, str) else path).read_bytes()
     world = json.loads(raw)
+    if not isinstance(world, dict):
+        raise TypeError("expected a world object")
+    if cores.is_survey(world):
+        return cores.survey(world, hashlib.sha256(raw).hexdigest())
     cols = world["column_list"]
     if len(cols) != world["columns"] or len({(c["x"], c["y"]) for c in cols}) != len(
         cols
@@ -92,6 +100,8 @@ def case(world, task, trial, element):
     """Select an exposed development fixture by coordinates, never by model."""
     if task not in TASKS or element not in ELEMENTS:
         raise ValueError("unknown task or element")
+    if cores.is_survey(world):
+        return cores.case(world, task, trial, element)
     salt = f"{PROTOCOL}/{world['seed']}/{task}/{trial}/{element if task == 'prospect' else '-'}"
 
     def order(c):
@@ -171,6 +181,7 @@ class Expedition:
         self.task, self.trial, self.element = task, trial, element
         if type(rotation) is not int or rotation not in (0, 1, 2):
             raise ValueError("invalid site rotation")
+        self.vertical = cores.is_survey(world)
         original = case(world, task, trial, element)
         labels = "ABC"
         self.sites = {"base": original["base"]}
@@ -215,6 +226,13 @@ class Expedition:
             }[
                 task
             ] + " You can carry just one sample. Scan sites remotely before committing."
+        if self.vertical:
+            self.goal = (
+                f"Lower a probe from base down one borehole. Return to base with one "
+                f"sample from the bed with the highest {element} concentration among A, B and C. "
+                "Scan remotely before committing. Travel costs one fuel per 10 m, rounded up per move. "
+                "Moving, sampling and returning are separate commands. The sample cannot be replaced."
+            )
         self.initial_fuel = self.fuel
 
     def read(self, key):
@@ -226,6 +244,8 @@ class Expedition:
         return c["upstream_km2"] if self.task == "watershed" else round(c["elev_m"], 4)
 
     def cost(self, a, b):
+        if self.vertical:
+            return cores.cost(self.sites[a], self.sites[b])
         return route_cost(self.sites[a], self.sites[b])
 
     def observe(self):
@@ -251,7 +271,9 @@ class Expedition:
             "fuel": self.fuel,
             "samples": self.samples.copy(),
             "last": self.last,
-            "sites": {
+            "sites": cores.sites(self.sites)
+            if self.vertical
+            else {
                 k: {"km": [v["x"], v["y"]], "elevation_m": round(v["elev_m"], 4)}
                 for k, v in self.sites.items()
             },
@@ -261,6 +283,9 @@ class Expedition:
             },
             "commands": actions + ["wait"],
         }
+        if self.vertical:
+            camp = self.sites["base"]
+            info["core_km"] = [camp["x"], camp["y"]]
         if self.task != "transect":
             info[self.metric] = self.readings.copy()
         if self.task == "iron":

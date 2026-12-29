@@ -11,6 +11,8 @@ files = [
     "worldeval/__init__.py",
     "worldeval/__main__.py",
     "worldeval/game.py",
+    "worldeval/cores.py",
+    "worldeval/fixtures/cores-22-24.json",
     "worldeval/assays.py",
     "worldeval/diagnostics.py",
     "worldeval/runner.py",

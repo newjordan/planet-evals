@@ -3,6 +3,7 @@
 from collections import defaultdict
 from copy import deepcopy
 
+from . import cores
 from .game import PROTOCOL, Expedition
 
 ASSAY_PROTOCOL = "assay-cycle-v1"
@@ -13,7 +14,10 @@ def expedition(world, spec):
     """A fresh game, before any scripted scans. Never edit the shared map."""
     if spec["world_sha256"] != world["digest"] or spec["planet_seed"] != world["seed"]:
         raise ValueError("world mismatch")
-    if spec["protocol"] == PROTOCOL:
+    vertical = cores.is_survey(world)
+    if vertical != (spec["protocol"] == cores.PROTOCOL):
+        raise ValueError("protocol mismatch")
+    if spec["protocol"] in (PROTOCOL, cores.PROTOCOL):
         if "assay_shift" in spec:
             raise ValueError("unexpected assay intervention")
         return Expedition(

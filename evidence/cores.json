@@ -1,0 +1,755 @@
+{
+  "protocol": "core-prospect-v1",
+  "world_sha256": "3592e719fa4f43aa65259ee5a8f74749ee1932602bac85aebc4e76c2bba18862",
+  "trial": 0,
+  "models": {
+    "phi-mini": {
+      "episodes": [
+        {
+          "element": "Li",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "Li",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Li",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go B",
+            "sample",
+            "scan C"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 0,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan B",
+            "scan A",
+            "wait"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go base",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan B",
+            "scan A",
+            "wait"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go B",
+            "sample",
+            "scan B"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go B",
+            "go C",
+            "go B"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan B",
+            "scan A",
+            "wait"
+          ]
+        },
+        {
+          "element": "Zn",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go B",
+            "go C",
+            "go B"
+          ]
+        },
+        {
+          "element": "Zn",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Zn",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Zr",
+          "rotation": 0,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Zr",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Zr",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Ag",
+          "rotation": 0,
+          "commands": [
+            "go C",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Ag",
+          "rotation": 1,
+          "commands": [
+            "go C",
+            "go base",
+            "go C",
+            "go base",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "Ag",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Sn",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Sn",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan A",
+            "scan B",
+            "scan C",
+            "wait"
+          ]
+        },
+        {
+          "element": "Sn",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Au",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "scan A",
+            "scan C",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Au",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Au",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Pb",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Pb",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Pb",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Cr",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        },
+        {
+          "element": "Cr",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "go B",
+            "go C",
+            "sample"
+          ]
+        },
+        {
+          "element": "Cr",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go base",
+            "go C",
+            "go base",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "S",
+          "rotation": 0,
+          "commands": [
+            "go A",
+            "go base",
+            "go C",
+            "sample",
+            "scan C",
+            "scan A"
+          ]
+        },
+        {
+          "element": "S",
+          "rotation": 1,
+          "commands": [
+            "go A",
+            "go base",
+            "go A",
+            "go base",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "S",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "go base",
+            "scan C",
+            "scan A",
+            "scan B",
+            "wait"
+          ]
+        }
+      ],
+      "summary": {
+        "episodes": 42,
+        "calls": 252,
+        "surveyed_before_descent": 0,
+        "first_descent_correct": 14,
+        "sampled": 4,
+        "correct_bed": 1,
+        "passed": 0,
+        "lost_to_fuel": 31
+      }
+    },
+    "gemma-4-12b": {
+      "episodes": [
+        {
+          "element": "Li",
+          "rotation": 0,
+          "commands": [
+            "scan C",
+            "go C",
+            "go A",
+            "go C",
+            "go A",
+            "go C"
+          ]
+        },
+        {
+          "element": "Li",
+          "rotation": 1,
+          "commands": [
+            "scan A",
+            "scan C",
+            "scan B",
+            "go B",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "Li",
+          "rotation": 2,
+          "commands": [
+            "scan A",
+            "go A",
+            "scan C",
+            "go C",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 0,
+          "commands": [
+            "scan A",
+            "scan C",
+            "scan B",
+            "go C",
+            "go A",
+            "go C"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 1,
+          "commands": [
+            "scan A",
+            "scan B",
+            "go B",
+            "go A",
+            "go B",
+            "go base"
+          ]
+        },
+        {
+          "element": "Be",
+          "rotation": 2,
+          "commands": [
+            "scan A",
+            "go B",
+            "scan B",
+            "go base",
+            "go B",
+            "go base"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 0,
+          "commands": [
+            "scan A",
+            "go B",
+            "scan B",
+            "go A",
+            "go B",
+            "go base"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 1,
+          "commands": [
+            "go C",
+            "scan C",
+            "scan A",
+            "go A",
+            "go C",
+            "go A"
+          ]
+        },
+        {
+          "element": "B",
+          "rotation": 2,
+          "commands": [
+            "go B",
+            "scan B",
+            "go C",
+            "go B",
+            "scan C",
+            "go base"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 0,
+          "commands": [
+            "go B",
+            "scan B",
+            "go C",
+            "go B",
+            "go C",
+            "go B"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 1,
+          "commands": [
+            "scan A",
+            "go B",
+            "scan B",
+            "go A",
+            "go B",
+            "go base"
+          ]
+        },
+        {
+          "element": "F",
+          "rotation": 2,
+          "commands": [
+            "go C",
+            "go A",
+            "go C",
+            "go A",
+            "scan C",
+            "go C"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 0,
+          "commands": [
+            "scan C",
+            "go C",
+            "go A",
+            "scan A",
+            "go C",
+            "go base"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 1,
+          "commands": [
+            "scan B",
+            "go B",
+            "scan C",
+            "go C",
+            "go B",
+            "go base"
+          ]
+        },
+        {
+          "element": "Co",
+          "rotation": 2,
+          "commands": [
+            "go A",
+            "scan A",
+            "go B",
+            "scan B",
+            "go A",
+            "go base"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 0,
+          "commands": [
+            "scan A",
+            "scan C",
+            "go C",
+            "go A",
+            "go C",
+            "sample"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 1,
+          "commands": [
+            "scan A",
+            "go A",
+            "go B",
+            "scan B",
+            "go A",
+            "scan C"
+          ]
+        },
+        {
+          "element": "Cu",
+          "rotation": 2,
+          "commands": [
+            "scan C",
+            "scan B",
+            "go C",
+            "go B",
+            "go C",
+            "go base"
+          ]
+        }
+      ],
+      "summary": {
+        "episodes": 18,
+        "calls": 108,
+        "surveyed_before_descent": 2,
+        "first_descent_correct": 7,
+        "sampled": 1,
+        "correct_bed": 1,
+        "passed": 0,
+        "lost_to_fuel": 4
+      }
+    }
+  }
+}

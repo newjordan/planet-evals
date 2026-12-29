@@ -12,6 +12,8 @@ python3 -m worldeval demo --task all --element all --rotate
 python3 -m tools.study --diagnose
 python3 -m worldeval demo --assay-cycle --element all
 python3 -m tools.assay_study
+python3 -m worldeval demo --world cores --element all --rotate
+python3 -m tools.core_study
 python3 tools/package.py
 python3 dist/worldeval.pyz demo --world survey --element all
 ```
@@ -23,5 +25,7 @@ For changes to the optional First Iron lab, use `cargo test --release --locked -
 A new task or rule change can invalidate the offline feasibility analysis. Update `worldeval/diagnostics.py` and add a reachable and an unreachable state for each new constraint. Check every proposed alternative by running it through the game.
 
 Keep the three assay assignments matched. Confirm that their first requests differ only in the assigned element readings. The original assignment must equal the standard mission after three scans. Retain separate protocol identifiers and check old traces after changes to the runner.
+
+For underground missions, compare bed numbers and concentrations with the original World Physics core file. Preserve all thicknesses when calculating depth, including beds too thin to sample. Test both a direct return and a detour that loses the last unit of fuel.
 
 Run model tests separately. Share the model identifier, weight revision, serving settings, run configuration and map digest. Keep API keys, private traces, local build files and model weights out of commits. If an action, prompt or grade changes incompatibly, version the protocol and retain a way to interpret prior evidence.

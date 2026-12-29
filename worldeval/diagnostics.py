@@ -9,6 +9,7 @@ from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
+from . import cores
 from .assays import ASSAY_PROTOCOL, choice, expedition, format_summary, summarize
 from .game import MIN_REDUCTION_BATCHES, PROTOCOL, WATER_RESERVE
 from .runner import verified_episode
@@ -114,6 +115,58 @@ def first_loss(game, commands):
     return None
 
 
+def core_result(game, commands, *, require_legal=False):
+    """Trace the first descent independently from sampling and delivery."""
+    probe = deepcopy(game)
+    first_bed = None
+    scans_before = None
+    for action in commands:
+        if probe.done:
+            raise ValueError("trailing command")
+        if require_legal and action not in probe.observe()["commands"]:
+            raise ValueError("unexpected command")
+        accepted = probe.step(action)
+        if require_legal and not accepted:
+            raise ValueError("command rejected")
+        if first_bed is None and probe.where != "base":
+            first_bed = probe.sites[probe.where]["bed"]
+            scans_before = len(probe.readings)
+    if not probe.done:
+        raise ValueError("incomplete mission")
+    target = game.sites[game.required[0]]
+    return {
+        "km": game.observe()["core_km"],
+        "target_bed": target["bed"],
+        "target_depth_m": target["depth_mm"] / 1000,
+        "first_bed": first_bed,
+        "scans_before_descent": scans_before,
+        "sampled_bed": game.sites[probe.samples[0]]["bed"] if probe.samples else None,
+        "scanned": len(probe.readings),
+    }, probe.grade()
+
+
+def core_totals(rows):
+    records = [r for r in rows if "core" in r]
+    cores_played = [r["core"] for r in records]
+    return {
+        "episodes": len(records),
+        "calls": sum(r["grade"]["turns"] for r in records),
+        "surveyed_before_descent": sum(
+            c["scans_before_descent"] == 3 for c in cores_played
+        ),
+        "first_descent_correct": sum(
+            c["first_bed"] == c["target_bed"] for c in cores_played
+        ),
+        "sampled": sum(c["sampled_bed"] is not None for c in cores_played),
+        "correct_bed": sum(c["sampled_bed"] == c["target_bed"] for c in cores_played),
+        "passed": sum(r["grade"]["passed"] for r in records),
+        "lost_to_fuel": sum(
+            r["first_loss"] is not None and r["first_loss"]["reason"] == "fuel"
+            for r in records
+        ),
+    }
+
+
 def _episode(world, path, slot):
     spec, commands, grade = verified_episode(world, path)
     task = spec["task"]
@@ -128,6 +181,9 @@ def _episode(world, path, slot):
         "status": "passed" if grade["passed"] else "failed",
     }
     game = expedition(world, spec)
+    if spec["protocol"] == cores.PROTOCOL:
+        result["protocol"] = cores.PROTOCOL
+        result["core"], _ = core_result(game, commands)
     if spec["protocol"] == ASSAY_PROTOCOL:
         result.update(
             protocol=ASSAY_PROTOCOL,
@@ -202,10 +258,18 @@ def diagnose(world, path):
         row["first_loss"]["reason"] for row in episodes if row.get("first_loss")
     )
     protocols = {row.get("protocol", PROTOCOL) for row in episodes}
-    if len(protocols) != 1 or not protocols <= {PROTOCOL, ASSAY_PROTOCOL}:
+    if len(protocols) != 1 or not protocols <= {
+        PROTOCOL,
+        ASSAY_PROTOCOL,
+        cores.PROTOCOL,
+    }:
         raise ValueError("unknown or mixed run protocols")
     protocol = protocols.pop()
+    if cores.is_survey(world) != (protocol == cores.PROTOCOL):
+        raise ValueError("protocol mismatch")
     extra = {}
+    if protocol == cores.PROTOCOL:
+        extra["boreholes"] = core_totals(episodes)
     if protocol == ASSAY_PROTOCOL:
         completed = [r for r in episodes if "grade" in r]
         configurations = {
@@ -253,6 +317,21 @@ def render(report):
         lines.append(
             f"Excluded {counts['interrupted']} interrupted · {counts['invalid']} invalid · {counts['not_run']} unrun"
         )
+    if "boreholes" in report:
+        b = report["boreholes"]
+        lines.append(
+            f"Surveyed before descent {b['surveyed_before_descent']} · "
+            f"Correct first descent {b['first_descent_correct']} · "
+            f"Sampled the target {b['correct_bed']} · Delivered {b['passed']}"
+        )
+    for row in report["episodes"]:
+        if "core" in row:
+            c = row["core"]
+            lines.append(
+                f"{row['log']} · {c['km']} km · target bed {c['target_bed']} "
+                f"at {c['target_depth_m']} m · scanned {c['scanned']}/3 · "
+                f"sampled {c['sampled_bed'] or 'none'} · {row['status']}"
+            )
     if "assay_cycle" in report:
         lines.append(format_summary(report["assay_cycle"], report["episodes"]))
     if not counts["failed"]:

@@ -6,6 +6,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from . import cores
 from .assays import expedition, prepare
 from .game import PROTOCOL
 
@@ -162,7 +163,7 @@ def decode(spec, raw, obs):
 
 def contract(world, task, trial, element, model, temperature, tokens):
     return {
-        "protocol": PROTOCOL,
+        "protocol": cores.PROTOCOL if cores.is_survey(world) else PROTOCOL,
         "world_sha256": world["digest"],
         "planet_seed": world["seed"],
         "task": task,

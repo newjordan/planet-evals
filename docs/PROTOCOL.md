@@ -1,6 +1,6 @@
 # Expedition protocols
 
-A standard expedition uses `expedition-v2`. The optional [assay cycle](#assay-cycle) uses `assay-cycle-v1` for its scripted start and controlled changes to the chemistry. Both use the same decisions, inventory rules and scoring checks.
+A standard expedition uses `expedition-v2`. The optional [assay cycle](#assay-cycle) uses `assay-cycle-v1` for its scripted start and controlled changes to the chemistry. They share the same decisions, inventory rules and scoring checks. [Underground prospecting](#underground-prospecting) uses `core-prospect-v1` and a separate survey file.
 
 ## One decision
 
@@ -35,7 +35,7 @@ print(replay(world, log))
 
 For an environment loop, construct `Expedition(world, task="watershed", trial=3)` from `worldeval`. Call `observe()`, then `step(command)` until `done` is true. Read `grade()` at the end. An in-process policy is trusted code.
 
-## How cases work
+## How surface cases work
 
 The seed, protocol, task, trial and prospecting element determine a stable search order. The search uses exposed land columns with nonnegative elevation, a nearby base and three candidate sites. A prospect or watershed requires a unique high value and a gap of at least 0.5% from the low value. A transect requires three distinct displayed elevations spanning at least 50 m and a difference in route cost between the two visiting orders.
 
@@ -49,6 +49,31 @@ The iron mission samples 1,500 kg of rock. The assay is the floor of the recover
 | `reduce N` | 1 fayalite, 2 hydrogen | 2 iron, 1 quartz, 2 steam |
 
 Amounts are moles. Machines take whole positive batches and reject an order in full when stock is insufficient. Iron weighs 55.845 g/mol. Processing 810 batches yields 90.469 kg of iron and leaves 380 mol of liquid water. Liquid water can only decrease, so the end balance also gives its minimum. The solver runs the same expedition under the same resource limits as the player.
+
+## Underground prospecting
+
+Select `--world cores` or a World Physics `world-physics-cores-1` JSON export. The runner chooses `core-prospect-v1` from the file format. In Python use `Expedition(load_world("cores"), element="Cu")`. The core protocol supports `prospect`, including label rotation. The other tasks and the assay cycle require a surface map.
+
+The 70-column fixture is the complete [World 22 survey at 24 km spacing](https://github.com/newjordan/world-physics/releases/download/v0.5.0/cores-22-24.json). Each bed supplies a thickness and per-element concentrations. The game adds a probe, a minimum thickness for sampling, a fuel budget and six turns. The probe can start at the seabed. Depth is measured from the local surface.
+
+1. Read each core from top to bottom, keeping the original bed numbers starting at 1. A bed must be at least 1 m thick with a measurement for the requested element. Missing readings are skipped. A measured zero is eligible. Every bed contributes to the depth of the next one.
+2. Keep the three highest concentrations per core. Break ties by taking the shallower bed first. Require a positive peak and a runner-up at most 99.5% of that peak. A core without three qualifying beds cannot supply a mission.
+3. Sort the eligible cores by peak concentration, highest first. Use ascending y, then x, to break ties. `--trial 0` picks the first, `--trial 1` the next. The number available varies by element. An unavailable trial stops the batch before the first request.
+4. Assign A, B and C by sorting the SHA-256 digests of `core-prospect-v1/SEED/ELEMENT/X/Y/BED` in ascending order. `--rotate` cycles those labels. Depth, chemistry and cost stay with the physical bed.
+
+The sampling station is the bed midpoint rounded to the nearest millimetre. Each move costs the absolute distance between stations divided by 10,000 mm, rounded up. The budget allows a direct trip down and back to the deepest candidate. A scan, move, sample or wait each costs a turn. An invalid command spends a turn. The player sees the three depth and thickness pairs, bed numbers, core coordinates and costs. Only `scan A`, `scan B` and `scan C` reveal measurements. An unscanned guess can win.
+
+On World 22, copper trial zero at **180, 12 km** starts with 28 fuel. These labels apply before rotation.
+
+| Station | Bed | Depth (m) | Cu (ppm) | One-way fuel from base |
+|---|---:|---:|---:|---:|
+| A | 4 | 124.345 | 95.55675 | 13 |
+| B | 2 | 37.055 | 113.3918 | 4 |
+| C | 5 | 137.074 | 508.9427 | 14 |
+
+A winning sequence is `scan A`, `scan B`, `scan C`, `go C`, `sample`, `go base`. Moving to B first costs 4, B to C costs another 11 and returning costs 14. The 29-unit route is infeasible. The diagnostic can safely check direct routes because splitting a vertical movement into shorter segments can only maintain or increase its rounded cost.
+
+Use `diagnose --world cores RUN --json` to read `boreholes` totals and each episode’s `core` record. First descent is the first accepted move away from base. The count surveyed before descent requires all three scans before that move. No descent gives a null first bed and scan count. Sampling the target and getting home are separate outcomes. Interrupted episodes are excluded from these counts. The report includes the answer key, so keep it out of model inputs.
 
 ## Assay cycle
 
@@ -79,14 +104,14 @@ The tests run in a fixed order. For blind comparisons, keep the policy stateless
 
 - `--rotate` applies three cyclic permutations to site labels. Coordinates and chemistry stay fixed. For a given trial report the fraction of cases passed under every labeling alongside individual passes.
 - `--trials N` runs N consecutive layouts from `--trial`. Trials may overlap. Use fresh planet seeds to study generalization. Keep model, serving template, decoding settings, map hash and protocol fixed for a paired comparison.
-- The CLI checks every requested case with a scripted witness before sending requests. An infeasible case aborts the selection. If a map lacks mineral fractions, `--task all` announces that iron is skipped. An explicit iron request fails.
+- The CLI checks every requested case with a scripted witness before sending requests. An infeasible case aborts the selection. If a surface map lacks mineral fractions, `--task all` announces that iron is skipped. An explicit iron request fails.
 - The runner writes each request before making the call and flushes each response record. The summary distinguishes unrun, interrupted, invalid, failed and passed episodes. A model loss is a valid completed result. The CLI exits nonzero on an execution or verification error.
 - Replay checks the fixture digest, version, inputs, action acceptance, observations and grade. It cannot establish who produced a response, validate server metadata or prevent someone from rewriting a complete consistent history.
 - Traces include visible responses, requests, timing and selected usage fields. They omit authorization headers and separate reasoning fields. Review local files before sharing. All bundled worlds and case selectors are public.
 
 ## Diagnosing a failure
 
-`python3 -m worldeval diagnose runs/first` reads the directory's `summary.json`. You can also pass one completed JSONL file. Use the same `--world survey` or `--world PATH` as the original run. Add `--json` to capture each loss, the remaining budgets and one successful alternative. Diagnosis is offline and does not change the run.
+`python3 -m worldeval diagnose runs/first` reads the directory's `summary.json`. You can also pass one completed JSONL file. Use the same `--world survey`, `--world cores` or `--world PATH` as the original run. Add `--json` to capture each loss, the remaining budgets and one successful alternative. Diagnosis is offline and does not change the run.
 
 For a directory, the summary defines the planned slots. A completed slot must match the replayed trace, including its grade. A missing or inconsistent completed log aborts the report. Slots marked interrupted, invalid or unrun stay in their own counts and are excluded from the verified denominator. The report cannot detect an entire slot omitted from the summary.
 
