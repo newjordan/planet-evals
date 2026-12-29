@@ -1,0 +1,12 @@
+[package]
+name = "first-iron"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "MIT"
+description = "Paired mineral processing decisions using the original World Physics reactor"
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+world-physics = { git = "https://github.com/newjordan/world-physics.git", rev = "6fcb4b44ef58cb5823145be7ae4336af483821e7" }
