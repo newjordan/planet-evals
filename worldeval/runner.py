@@ -218,8 +218,8 @@ def play(
     return grade
 
 
-def replay(world, path):
-    """Recompute every observation and acceptance decision. No network or model."""
+def verified_episode(world, path):
+    """Return the contract, decoded commands and grade only after complete replay."""
     with Path(path).open(encoding="utf-8") as f:
         rows = iter(json.loads(s) for s in f)
         try:
@@ -237,21 +237,29 @@ def replay(world, path):
                 spec["element"],
                 spec.get("rotation", 0),
             )
+            commands = []
             while not e.done:
                 req = next(rows)["request"]
                 if req != make_request(spec, e.observe()):
                     raise ValueError("input mismatch")
                 row = next(rows)
+                if not isinstance(row["action"], str):
+                    raise TypeError("expected a text response")
+                command = decode(spec, row["action"], e.observe())
                 if (
-                    not isinstance(row["action"], str)
-                    or e.step(decode(spec, row["action"], e.observe()))
-                    is not row["accepted"]
+                    e.step(command) is not row["accepted"]
                     or e.observe() != row["after"]
                 ):
                     raise ValueError("action or inventory mismatch")
+                commands.append(command)
             grade = e.grade()
             if next(rows) != {"grade": grade} or list(rows):
                 raise ValueError("incorrect grade or trailing data")
-            return grade
+            return spec, commands, grade
         except (KeyError, TypeError, StopIteration) as exc:
             raise ValueError("invalid or interrupted record") from exc
+
+
+def replay(world, path):
+    """Recompute every observation and acceptance decision. No network or model."""
+    return verified_episode(world, path)[2]

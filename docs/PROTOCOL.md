@@ -56,3 +56,20 @@ Amounts are moles. Machines take whole positive batches and reject an order in f
 - The runner writes each request before making the call and flushes each response record. The summary distinguishes unrun, interrupted, invalid, failed and passed episodes. A model loss is a valid completed result. The CLI exits nonzero on an execution or verification error.
 - Replay checks the fixture digest, version, inputs, action acceptance, observations and grade. It cannot establish who produced a response, validate server metadata or prevent someone from rewriting a complete consistent history.
 - Traces include visible responses, requests, timing and selected usage fields. They omit authorization headers and separate reasoning fields. Review local files before sharing. All bundled worlds and case selectors are public.
+
+## Diagnosing a failure
+
+`python3 -m worldeval diagnose runs/first` reads the directory's `summary.json`. You can also pass one completed JSONL file. Use the same `--world survey` or `--world PATH` as the original run. Add `--json` to capture each loss, the remaining budgets and one successful alternative. Diagnosis is offline and does not change the run.
+
+For a directory, the summary defines the planned slots. A completed slot must match the replayed trace, including its grade. A missing or inconsistent completed log aborts the report. Slots marked interrupted, invalid or unrun stay in their own counts and are excluded from the verified denominator. The report cannot detect an entire slot omitted from the summary.
+
+After replay the diagnostic asks whether an agent with complete information could still win from each successive state. It reports the first transition from possible to impossible. A guess can remain feasible for several turns. An invalid order can consume the last turn needed for a recovery. The calculation uses the map to know the correct sites in advance, so it can skip every scan.
+
+- A wrong sample permanently occupies a required slot. The iron case always has exactly one site rich enough to meet the goal. The other two contain fewer than the minimum 806 batches.
+- For each ordering of the remaining sites, the diagnostic takes direct routes, spends one turn per missing sample and includes the return trip. Direct travel cannot use more fuel than a detour. Horizontal distance and positive climb each satisfy the triangle inequality, and rounding each leg up cannot save fuel.
+- In the iron case only two operations change reactor stocks. The planner computes the minimum whole batches still needed, uses available hydrogen first and groups any further splitting and reduction into one command each at base. Liquid water never increases.
+- The first failing condition is recorded as `sample`, `reserve`, `fuel`, `turns` or `both`. The last label means fuel and turns each rule out every complete route independently. The alternative is one shortest winning continuation from before the loss, with fuel used as a tie breaker. Its commands are checked against the actual simulator.
+
+`first_loss.turn` counts from 1. The action field is null for a rejected order. The reported remaining budgets describe the state after that action. Alternative fuel is the total cost of the replacement commands starting one turn earlier. A missed pickup counts only when the decisive action leaves a required, unsampled site. The all-scans count further requires that A, B and C were all measured before leaving. Transects have no scanner.
+
+The analysis establishes physical feasibility under the game's rules. It cannot establish a player's reasoning. A suggested route can depend on information unavailable to the model and should stay out of prompts for scored attempts.

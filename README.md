@@ -6,7 +6,7 @@ Planet Evals is a Python benchmark for models that must plan, gather evidence an
 
 ## Run in a minute
 
-Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.2.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both maps and has no third-party runtime dependencies. Try a scripted run, then play by hand.
+Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.3.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both maps and has no third-party runtime dependencies. Try a scripted run, then play by hand.
 
 ```sh
 python3 worldeval.pyz demo --task prospect --element Cu
@@ -19,6 +19,7 @@ To run your own model, start any compatible Chat Completions server, replace `my
 python3 worldeval.pyz run --model my-model --base-url http://127.0.0.1:8080/v1 --element Li
 python3 worldeval.pyz run --model my-model --base-url http://127.0.0.1:8080/v1 \
     --task all --element all --out runs/first
+python3 worldeval.pyz diagnose runs/first
 python3 worldeval.pyz replay runs/first/*.jsonl
 ```
 
@@ -27,7 +28,18 @@ python3 worldeval.pyz replay runs/first/*.jsonl
 - The full default suite makes up to **103 model calls**. A single prospecting mission makes up to six. The runner never retries automatically.
 - Each run writes one JSONL trace per expedition and a `summary.json`. Use a new output directory each time. Replay runs entirely offline.
 
-From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.2.0) for the `worldeval` command.
+From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.3.0) for the `worldeval` command.
+
+## Find the turn that made a mission impossible
+
+```sh
+python3 worldeval.pyz diagnose runs/first/prospect-Li.jsonl
+python3 worldeval.pyz diagnose runs/first --json > diagnosis.json
+```
+
+In the [first model study](docs/PILOT.md#when-did-the-loss-become-inevitable), Gemma scanned all three sites and drove to the richest lithium site. On turn five it drove away, leaving too little fuel and time to recover. Taking the sample on turn five and driving straight home on turn six would have won.
+
+`diagnose` checks the complete log offline, locates the first turn after which even a player with the full map cannot win, then executes a winning alternative from just before that turn. The analysis may use measurements the player never saw. It does not change the grade or contact the model. [How the diagnostic works](docs/PROTOCOL.md#diagnosing-a-failure).
 
 ## What can you measure?
 

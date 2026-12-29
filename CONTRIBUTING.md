@@ -9,7 +9,7 @@ From the repository root, with Python 3.10 or newer, run
 ```sh
 python3 -m unittest discover -s tests
 python3 -m worldeval demo --task all --element all --rotate
-python3 -m tools.study
+python3 -m tools.study --diagnose
 python3 tools/package.py
 python3 dist/worldeval.pyz demo --world survey --element all
 ```
@@ -17,5 +17,7 @@ python3 dist/worldeval.pyz demo --world survey --element all
 The optional wheel build uses `uv build --wheel`. The runner itself uses the Python standard library.
 
 For changes to the optional First Iron lab, use `cargo test --release --locked --manifest-path lab/Cargo.toml`. Submit simulator changes in [World Physics](https://github.com/newjordan/world-physics). Keep the fixtures fixed for published studies. A new world can be tested with `--world` without replacing any of them.
+
+A new task or rule change can invalidate the offline feasibility analysis. Update `worldeval/diagnostics.py` and add a reachable and an unreachable state for each new constraint. Check every proposed alternative by running it through the game.
 
 Run model tests separately. Share the model identifier, weight revision, serving settings, run configuration and map digest. Keep API keys, private traces, local build files and model weights out of commits. If an action, prompt or grade changes incompatibly, version the protocol and retain a way to interpret prior evidence.

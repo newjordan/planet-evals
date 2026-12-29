@@ -5,8 +5,10 @@ Run with python3 -m tools.study from the repository root.
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
+from worldeval.diagnostics import decision_counts, first_loss
 from worldeval.game import DEFAULT, ELEMENTS, PROTOCOL, TASKS, Expedition, load_world
 from worldeval.runner import decode, replay
 
@@ -95,16 +97,18 @@ def export(root):
     }
 
 
-def verify(data):
+def verify(data, *, diagnose=False):
     if data["protocol"] != PROTOCOL or data["trial"] != 0:
         raise ValueError("unexpected protocol or layout")
     rows = iter(data["episodes"])
+    losses = []
     for group, (path, rotated) in SOURCES.items():
         w = load_world(path)
         if w["digest"] != data["worlds"][group]:
             raise ValueError("map mismatch")
         for model in MODELS.values():
             scores = []
+            failures = Counter()
             samples = 0
             turns = 0
             for task, el, rotation in cases(w, rotated):
@@ -124,6 +128,11 @@ def verify(data):
                 if not game.done or row["grade"] != game.grade():
                     raise ValueError("grade mismatch")
                 scores.append(game.grade()["passed"])
+                if diagnose and not scores[-1]:
+                    fresh = Expedition(w, task, 0, el, rotation)
+                    loss = first_loss(fresh, row["actions"])
+                    failures[loss["reason"]] += 1
+                    losses.append(loss)
                 samples += bool(game.samples)
                 turns += game.turn
             line = f"{group:<8} {model:<13} {sum(scores):2d}/{len(scores)} passed · {samples} sampled · {turns} turns"
@@ -131,13 +140,33 @@ def verify(data):
                 triples = sum(all(scores[i : i + 3]) for i in range(0, len(scores), 3))
                 line += f" · {triples}/{len(scores) // 3} passed all labelings"
             print(line)
+            if diagnose:
+                print(
+                    "    First loss with full information · "
+                    + " · ".join(
+                        f"{reason} {n}" for reason, n in sorted(failures.items())
+                    )
+                )
     if next(rows, None) is not None:
         raise ValueError("extra episode")
+    if diagnose:
+        stats = decision_counts(losses)
+        print(
+            f"{len(losses)} failed episodes · {stats['moves']} first lost on a move · "
+            f"{stats['missed_pickups']} left a required site unsampled · "
+            f"{stats['missed_pickups_after_all_scans']} of those followed all three scans"
+        )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--diagnose",
+        action="store_true",
+        help="Verify a winning alternative for each recorded loss",
+    )
+    mode.add_argument(
         "--export",
         type=Path,
         help="Read all six local runs and write compact evidence to stdout",
@@ -146,4 +175,4 @@ if __name__ == "__main__":
     if args.export:
         print(json.dumps(export(args.export), indent=2))
     else:
-        verify(json.loads(ARTIFACT.read_text()))
+        verify(json.loads(ARTIFACT.read_text()), diagnose=args.diagnose)

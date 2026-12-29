@@ -28,6 +28,22 @@ In a separate run, the 17 field cases were each run under all three cyclic label
 
 Gemma passed cobalt, copper and chromium under all three labelings. Phi's sole success was boron. It scanned C and took a sample at B without measuring B. A pass alone is weak evidence that the player followed the chemistry.
 
+## When did the loss become inevitable?
+
+Run `python3 -m tools.study --diagnose` from the checkout to repeat this analysis on the public action sequences. It checks the final scores before reconstructing the first irreversible decision for each failed episode. Each suggested alternative was verified by playing it from the preceding state.
+
+Across the original and relabeled runs there were **132 failures**. In 125 of them, a move made success impossible. In 63 of those 125 cases the player left a required site without sampling it. In 31 of those 63 cases the player had already scanned all three sites.
+
+| First constraint that prevented a win | Survey | Field | Relabeled field | Total |
+|---|---:|---:|---:|---:|
+| Fuel alone | 14 | 14 | 49 | 77 |
+| Turns alone | 2 | 2 | 4 | 8 |
+| Both fuel and turns | 10 | 9 | 28 | 47 |
+
+Consider Gemma on field lithium. After three scans, Gemma reached the correct site B on turn four. On turn five it traveled to A. At B, two turns were enough to sample and go home with a fuel cost of 25. After going to A, both the remaining fuel and the remaining turn budget were insufficient to win.
+
+These counts describe repeated attempts on one public seed. They are useful for investigating travel and pickup decisions. They cannot tell us what the model understood or whether it could have inferred a successful alternative from the measurements it had at that turn.
+
 ## Replay the evidence
 
 From the source checkout run `python3 -m tools.study`. It reconstructs each game from the packaged fixture, verifies its digest and protocol, executes the recorded commands and compares the resulting checks and scores with [pilot.json](../evidence/pilot.json). The compact record contains decoded commands and grades. It omits server logs, hidden reasoning and private machine paths. It demonstrates action outcomes. It cannot attest to model identity.

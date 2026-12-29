@@ -21,13 +21,21 @@ def human(obs):
 def execute():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for command in ("run", "demo", "play", "replay"):
+    for command in ("run", "demo", "play", "replay", "diagnose"):
         p = sub.add_parser(command)
         p.add_argument(
             "--world",
             default=DEFAULT,
             help="Path to realm.json, or survey for the 660-column map",
         )
+        if command == "diagnose":
+            p.add_argument(
+                "path", type=Path, help="Run directory or completed JSONL trace"
+            )
+            p.add_argument(
+                "--json", action="store_true", help="Write a machine-readable report"
+            )
+            continue
         if command == "replay":
             p.add_argument("logs", type=Path, nargs="+")
             continue
@@ -64,6 +72,12 @@ def execute():
             p.add_argument("--timeout", type=float, default=120)
     args = parser.parse_args()
     world = load_world(args.world)
+    if args.cmd == "diagnose":
+        from .diagnostics import diagnose, render
+
+        report = diagnose(world, args.path)
+        print(json.dumps(report, indent=2) if args.json else render(report))
+        return
     if args.cmd == "replay":
         for path in args.logs:
             print(path, replay(world, path))

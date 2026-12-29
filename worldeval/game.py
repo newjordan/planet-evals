@@ -16,6 +16,11 @@ DEFAULT = FIXTURES.joinpath("realm-22-n24.json")
 SURVEY = FIXTURES.joinpath("realm-22.json")
 LOAD_G = 1_500_000
 FAYALITE_G_PER_MOL = 203.771
+IRON_MG_PER_MOL = 55_845
+IRON_TARGET_MG = 90_000_000
+WATER_RESERVE = 300
+# Whole batches of fayalite reduction produce two moles of iron each.
+MIN_REDUCTION_BATCHES = math.ceil(IRON_TARGET_MG / (2 * IRON_MG_PER_MOL))
 ELEMENTS = (
     "Li",
     "Be",
@@ -136,7 +141,9 @@ def case(world, task, trial, element):
             low, high = min(valid, key=value), max(valid, key=value)
             if value(high) <= 0 or value(low) > value(high) * 0.995:
                 continue
-            if task == "iron" and not (value(low) < 806 and value(high) >= 810):
+            if task == "iron" and not (
+                value(low) < MIN_REDUCTION_BATCHES and value(high) >= 810
+            ):
                 continue
             mid = next(
                 (
@@ -145,7 +152,7 @@ def case(world, task, trial, element):
                     if c is not low
                     and c is not high
                     and value(c) < value(high) * 0.995
-                    and (task != "iron" or value(c) < 806)
+                    and (task != "iron" or value(c) < MIN_REDUCTION_BATCHES)
                 ),
                 None,
             )
@@ -342,8 +349,8 @@ class Expedition:
         checks = {"returned": self.where == "base", "sampled": bool(self.samples)}
         if self.task == "iron":
             checks.update(
-                iron_target=self.stock["iron"] * 55845 >= 90_000_000,
-                reserve=self.stock["water"] >= 300,
+                iron_target=self.stock["iron"] * IRON_MG_PER_MOL >= IRON_TARGET_MG,
+                reserve=self.stock["water"] >= WATER_RESERVE,
             )
         else:
             checks["correct_sites"] = sorted(self.samples) == sorted(self.required)
