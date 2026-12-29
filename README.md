@@ -6,7 +6,7 @@ Planet Evals is a Python benchmark for models that must plan, gather evidence an
 
 ## Run in a minute
 
-Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.3.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both maps and has no third-party runtime dependencies. Try a scripted run, then play by hand.
+Download [worldeval.pyz](https://github.com/newjordan/planet-evals/releases/download/v0.4.0/worldeval.pyz) and use Python 3.10 or newer. The file includes both maps and has no third-party runtime dependencies. Try a scripted run, then play by hand.
 
 ```sh
 python3 worldeval.pyz demo --task prospect --element Cu
@@ -25,10 +25,24 @@ python3 worldeval.pyz replay runs/first/*.jsonl
 
 - Add **`--structured`** for servers that support strict JSON Schema outputs. This constrains the action vocabulary, which is useful for small local models. Record whether you used it.
 - For a service requiring a token, put it in an environment variable and pass its name with `--key-env MY_API_KEY`. The default endpoint is local. A remote provider will see the game prompts and may charge for requests.
-- The full default suite makes up to **103 model calls**. A single prospecting mission makes up to six. The runner never retries automatically.
+- The full default suite makes up to **103 model calls**. A single standard prospecting mission makes up to six. The runner never retries automatically.
 - Each run writes one JSONL trace per expedition and a `summary.json`. Use a new output directory each time. Replay runs entirely offline.
 
-From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.3.0) for the `worldeval` command.
+From a source checkout, replace `python3 worldeval.pyz` with `python3 -m worldeval` in any command. You can also install the [wheel](https://github.com/newjordan/planet-evals/releases/tag/v0.4.0) for the `worldeval` command.
+
+## Does a model follow the readings?
+
+Try a nine-call copper test. The rover starts at base with three scans complete. It has three turns left to drive, collect a sample and get home. The test runs the same landscape three times. The first run uses the generated chemistry. Two controls move the copper readings between sites while keeping the locations and travel costs fixed.
+
+```sh
+python3 worldeval.pyz demo --assay-cycle --element Cu
+python3 worldeval.pyz run --model my-model --assay-cycle --element Cu --out runs/copper
+python3 worldeval.pyz diagnose runs/copper
+```
+
+On the default map the richest site moves from **B to A to C**. Compare the first destinations with those three letters, then check how often the rover actually returned with the sample. A player that always visits C can win once. To test all 14 elements use `--element all` for 126 calls per layout.
+
+This is a controlled prospecting test. Report its scores separately from ordinary expeditions, where the player decides what to scan. [See the two local models play](docs/ASSAYS.md) and [read the protocol](docs/PROTOCOL.md#assay-cycle).
 
 ## Find the turn that made a mission impossible
 

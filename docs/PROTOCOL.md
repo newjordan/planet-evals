@@ -1,4 +1,6 @@
-# Expedition protocol v2
+# Expedition protocols
+
+A standard expedition uses `expedition-v2`. The optional [assay cycle](#assay-cycle) uses `assay-cycle-v1` for its scripted start and controlled changes to the chemistry. Both use the same decisions, inventory rules and scoring checks.
 
 ## One decision
 
@@ -47,6 +49,31 @@ The iron mission samples 1,500 kg of rock. The assay is the floor of the recover
 | `reduce N` | 1 fayalite, 2 hydrogen | 2 iron, 1 quartz, 2 steam |
 
 Amounts are moles. Machines take whole positive batches and reject an order in full when stock is insufficient. Iron weighs 55.845 g/mol. Processing 810 batches yields 90.469 kg of iron and leaves 380 mol of liquid water. Liquid water can only decrease, so the end balance also gives its minimum. The solver runs the same expedition under the same resource limits as the player.
+
+## Assay cycle
+
+`--assay-cycle` applies to prospecting only. Use it with `demo`, `play` or `run`. Each element and trial generates three separate episodes. The base, site labels, coordinates, elevations, fuel, travel costs, commands and mission text stay fixed. The site selector is the ordinary `expedition-v2` selector. A fresh copy of each site's trace data receives the requested element's assigned concentration. The underlying map and its digest stay unchanged.
+
+For field copper on trial 0, the top concentration is 68.59999 ppm. The table shows the actual assignments.
+
+| Shift | A (ppm) | B (ppm) | C (ppm) | Best first move |
+|---|---:|---:|---:|---|
+| 0, generated | 66.18084 | 68.59999 | 66.18084 | `go B` |
+| 1, reassigned | 68.59999 | 66.18084 | 66.18084 | `go A` |
+| 2, reassigned | 66.18084 | 66.18084 | 68.59999 | `go C` |
+
+For readings `[a, b, c]` the two controls use `[b, c, a]` and `[c, a, b]`. They are synthetic interventions. There is a unique maximum and enough fuel for any direct round trip. Reassigning one element can break correlations with the terrain. Use `--rotate` separately to study a change of site names that preserves physical chemistry.
+
+The simulator spends turns 1–3 on `scan A`, `scan B`, `scan C` in that order. The player controls turns 4–6. For each matched triple the first model requests differ only in the assignment of the measurements. The shift is absent from the request. Each trace header records `protocol` and `assay_shift`. Only the three player decisions produce request and reply records. Replay reconstructs the scripted scans and checks every request, action, observation and final grade. All three assignments are preflighted with the scripted player before model calls.
+
+- **Correct first move** means the rover traveled to the richest site on turn 4. Waiting or submitting an invalid command counts as a miss.
+- **Correct sample** means the right material was collected by the end. A rover can collect it too late to get home.
+- **Win** means the right material made it to base. With three turns left the only winning sequence is the correct move, `sample`, then `go base`.
+- **All three assignments** counts trials and elements where a player chose correctly or won under every shift. A fixed destination can be right exactly once in a triple. An incomplete group contributes verified episodes to the individual counts and stays out of this denominator.
+
+The table in the run output and `diagnose` lists targets and actual first destinations in shift order. A dot marks no move and a dash marks an absent result. In `diagnose --json`, inspect `assay_cycle` for the totals and `episodes` for individual decisions and failure traces. Each `first_loss.turn` includes the three scripted turns. Diagnosis rejects mixed protocols, duplicate verified shifts and changes of model ID, temperature, token limit or output mode inside the matched run.
+
+The tests run in a fixed order. For blind comparisons, keep the policy stateless between episodes and hide the local files, trial, shift and sequence position. Repeating a memorized sequence can succeed on these public cases. A correct decision shows behavior on a particular assignment and cannot establish what a model understood.
 
 ## Interpreting runs
 

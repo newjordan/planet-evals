@@ -9,6 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from .assays import ASSAY_PROTOCOL, format_summary
 from .game import DEFAULT, ELEMENTS, TASKS, load_world
 from .runner import contract, play, reference, replay
 
@@ -42,14 +43,20 @@ def execute():
         p.add_argument(
             "--task",
             choices=(*TASKS, "all"),
-            default="all" if command == "demo" else "prospect",
+            default=None,
         )
         p.add_argument("--element", choices=(*ELEMENTS, "all"), default="Cu")
         p.add_argument("--trial", type=int, default=0, help="First layout number")
         p.add_argument(
             "--trials", type=int, default=1, help="Number of consecutive layouts"
         )
-        p.add_argument(
+        variant = p.add_mutually_exclusive_group()
+        variant.add_argument(
+            "--assay-cycle",
+            action="store_true",
+            help="Prospect after three scripted scans. Run the original and two reassigned assays.",
+        )
+        variant.add_argument(
             "--rotate",
             action="store_true",
             help="Run each case three times, rotating the A/B/C labels",
@@ -82,6 +89,10 @@ def execute():
         for path in args.logs:
             print(path, replay(world, path))
         return
+    if args.task is None:
+        args.task = "all" if args.cmd == "demo" and not args.assay_cycle else "prospect"
+    if args.assay_cycle and args.task != "prospect":
+        parser.error("--assay-cycle only supports prospect")
     if args.trials < 1:
         parser.error("use at least one trial")
     is_model = args.cmd == "run"
@@ -111,8 +122,8 @@ def execute():
             elements = ELEMENTS
         cases.extend((task, el) for el in elements)
     trials = range(args.trial, args.trial + args.trials)
-    rotations = range(3 if args.rotate else 1)
-    for trial, (task, el), rotation in itertools.product(trials, cases, rotations):
+    variants = range(3 if args.rotate or args.assay_cycle else 1)
+    for trial, (task, el), variant in itertools.product(trials, cases, variants):
         spec = contract(
             world,
             task,
@@ -123,7 +134,9 @@ def execute():
             getattr(args, "max_tokens", 0),
         )
         if args.rotate:
-            spec["rotation"] = rotation
+            spec["rotation"] = variant
+        if args.assay_cycle:
+            spec.update(protocol=ASSAY_PROTOCOL, assay_shift=variant)
         with tempfile.TemporaryDirectory() as d:
             check = Path(d) / "witness.jsonl"
             baseline = dict(spec, model="scripted")
@@ -151,6 +164,13 @@ def execute():
         for s in jobs
     ]
 
+    if args.assay_cycle:
+        for spec, slot in zip(jobs, summary):
+            slot.update(protocol=ASSAY_PROTOCOL, assay_shift=spec["assay_shift"])
+        print(
+            "Assay cycle · scripted scans · shift 0 original · shifts 1 and 2 reassigned"
+        )
+
     def update():
         (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
@@ -163,6 +183,8 @@ def execute():
             task += f"-trial{spec['trial']}"
         if args.rotate:
             task += f"-r{spec['rotation']}"
+        if args.assay_cycle:
+            task += f"-assay{spec['assay_shift']}"
         slot["log"] = task + ".jsonl"
         log = out / slot["log"]
         print(task, flush=True)
@@ -183,6 +205,11 @@ def execute():
         slot.update(status="passed" if grade["passed"] else "failed", grade=grade)
         update()
         print(slot["status"], grade, flush=True)
+    if args.assay_cycle:
+        from .diagnostics import diagnose
+
+        report = diagnose(world, out)
+        print(format_summary(report["assay_cycle"], report["episodes"]))
     successes = sum(slot["status"] == "passed" for slot in summary)
     if args.rotate:
         groups = [summary[i : i + 3] for i in range(0, len(summary), 3)]

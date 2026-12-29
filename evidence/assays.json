@@ -1,0 +1,525 @@
+{
+  "protocol": "assay-cycle-v1",
+  "trial": 0,
+  "world_sha256": "2b6e9d0a28ace5321e9f953aee897622ba4e614aa9f6a2fa8c9e4ea11bc60299",
+  "models": {
+    "gemma-4-12b": {
+      "summary": {
+        "original": {
+          "episodes": 14,
+          "correct_choices": 12,
+          "correct_samples": 8,
+          "passed": 7
+        },
+        "reassigned": {
+          "episodes": 28,
+          "correct_choices": 27,
+          "correct_samples": 11,
+          "passed": 11
+        },
+        "complete_triples": 14,
+        "chose_all_three": 12,
+        "passed_all_three": 3
+      },
+      "decisions": {
+        "Li": [
+          [
+            "go B",
+            "go A",
+            "go C"
+          ],
+          [
+            "go A",
+            "go B",
+            "sample"
+          ],
+          [
+            "go C",
+            "go A",
+            "sample"
+          ]
+        ],
+        "Be": [
+          [
+            "go C",
+            "go A",
+            "sample"
+          ],
+          [
+            "go B",
+            "go A",
+            "go B"
+          ],
+          [
+            "go A",
+            "go B",
+            "go A"
+          ]
+        ],
+        "B": [
+          [
+            "go B",
+            "go C",
+            "sample"
+          ],
+          [
+            "go C",
+            "go B",
+            "sample"
+          ],
+          [
+            "go B",
+            "sample",
+            "go base"
+          ]
+        ],
+        "F": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "go A",
+            "sample"
+          ],
+          [
+            "go A",
+            "go B",
+            "sample"
+          ]
+        ],
+        "Co": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "go A",
+            "go base"
+          ],
+          [
+            "go A",
+            "go B",
+            "go base"
+          ]
+        ],
+        "Cu": [
+          [
+            "go B",
+            "sample",
+            "go base"
+          ],
+          [
+            "go A",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Zn": [
+          [
+            "go B",
+            "go C",
+            "sample"
+          ],
+          [
+            "go A",
+            "go C",
+            "sample"
+          ],
+          [
+            "go C",
+            "go A",
+            "sample"
+          ]
+        ],
+        "Zr": [
+          [
+            "go B",
+            "sample",
+            "go base"
+          ],
+          [
+            "go A",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "go A",
+            "sample"
+          ]
+        ],
+        "Ag": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "sample",
+            "go base"
+          ],
+          [
+            "go A",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Sn": [
+          [
+            "go B",
+            "go A",
+            "sample"
+          ],
+          [
+            "go C",
+            "go A",
+            "go base"
+          ],
+          [
+            "go C",
+            "go B",
+            "go C"
+          ]
+        ],
+        "Au": [
+          [
+            "go B",
+            "go C",
+            "sample"
+          ],
+          [
+            "go A",
+            "go C",
+            "sample"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Pb": [
+          [
+            "go A",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Cr": [
+          [
+            "go B",
+            "sample",
+            "go base"
+          ],
+          [
+            "go A",
+            "go B",
+            "sample"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "S": [
+          [
+            "go C",
+            "go B",
+            "sample"
+          ],
+          [
+            "go B",
+            "sample",
+            "go base"
+          ],
+          [
+            "go A",
+            "go B",
+            "go A"
+          ]
+        ]
+      }
+    },
+    "phi-mini": {
+      "summary": {
+        "original": {
+          "episodes": 14,
+          "correct_choices": 8,
+          "correct_samples": 3,
+          "passed": 3
+        },
+        "reassigned": {
+          "episodes": 28,
+          "correct_choices": 12,
+          "correct_samples": 4,
+          "passed": 4
+        },
+        "complete_triples": 14,
+        "chose_all_three": 0,
+        "passed_all_three": 0
+      },
+      "decisions": {
+        "Li": [
+          [
+            "go B",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ]
+        ],
+        "Be": [
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ]
+        ],
+        "B": [
+          [
+            "go B",
+            "go base",
+            "wait"
+          ],
+          [
+            "go B",
+            "go base",
+            "wait"
+          ],
+          [
+            "go B",
+            "go base",
+            "wait"
+          ]
+        ],
+        "F": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Co": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go B",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Cu": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Zn": [
+          [
+            "go B",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Zr": [
+          [
+            "go B",
+            "go base",
+            "go B"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ]
+        ],
+        "Ag": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "Sn": [
+          [
+            "go B",
+            "go base",
+            "go B"
+          ],
+          [
+            "go C",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "go base",
+            "go C"
+          ]
+        ],
+        "Au": [
+          [
+            "go C",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "go base",
+            "go C"
+          ]
+        ],
+        "Pb": [
+          [
+            "go C",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "go base",
+            "go C"
+          ]
+        ],
+        "Cr": [
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ],
+          [
+            "go C",
+            "sample",
+            "go base"
+          ]
+        ],
+        "S": [
+          [
+            "go C",
+            "go base",
+            "wait"
+          ],
+          [
+            "go B",
+            "go base",
+            "go C"
+          ],
+          [
+            "go C",
+            "go base",
+            "wait"
+          ]
+        ]
+      }
+    }
+  }
+}

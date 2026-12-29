@@ -6,7 +6,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .game import PROTOCOL, Expedition
+from .assays import expedition, prepare
+from .game import PROTOCOL
 
 RULES = (
     "Play a field expedition. Return exactly ONE command from commands, with no commentary. "
@@ -177,9 +178,8 @@ def play(
     world, spec, output, policy=None, url=None, key=None, timeout=120, verbose=True
 ):
     """Each line is flushed before proceeding, even for a later incomplete attempt."""
-    e = Expedition(
-        world, spec["task"], spec["trial"], spec["element"], spec.get("rotation", 0)
-    )
+    e = expedition(world, spec)
+    prepare(e, spec)
     with Path(output).open("x", encoding="utf-8") as f:
 
         def save(row):
@@ -224,20 +224,8 @@ def verified_episode(world, path):
         rows = iter(json.loads(s) for s in f)
         try:
             spec = next(rows)["header"]
-            if (
-                spec["protocol"] != PROTOCOL
-                or world["digest"] != spec["world_sha256"]
-                or world["seed"] != spec["planet_seed"]
-            ):
-                raise ValueError("protocol or world mismatch")
-            e = Expedition(
-                world,
-                spec["task"],
-                spec["trial"],
-                spec["element"],
-                spec.get("rotation", 0),
-            )
-            commands = []
+            e = expedition(world, spec)
+            commands = prepare(e, spec)
             while not e.done:
                 req = next(rows)["request"]
                 if req != make_request(spec, e.observe()):

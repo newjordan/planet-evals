@@ -9,7 +9,8 @@ from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
-from .game import MIN_REDUCTION_BATCHES, PROTOCOL, WATER_RESERVE, Expedition
+from .assays import ASSAY_PROTOCOL, choice, expedition, format_summary, summarize
+from .game import MIN_REDUCTION_BATCHES, PROTOCOL, WATER_RESERVE
 from .runner import verified_episode
 
 REASONS = {
@@ -126,12 +127,23 @@ def _episode(world, path, slot):
         "world_sha256": spec["world_sha256"],
         "status": "passed" if grade["passed"] else "failed",
     }
+    game = expedition(world, spec)
+    if spec["protocol"] == ASSAY_PROTOCOL:
+        result.update(
+            protocol=ASSAY_PROTOCOL,
+            assay_shift=spec["assay_shift"],
+            structured=spec.get("structured", False),
+            temperature=spec["temperature"],
+            max_tokens=spec["max_tokens"],
+            **choice(game, commands),
+        )
     if slot is not None and (
-        any(slot[k] != v for k, v in result.items() if k in slot)
+        slot.get("protocol", PROTOCOL) != spec["protocol"]
+        or slot.get("assay_shift") != spec.get("assay_shift")
+        or any(slot[k] != v for k, v in result.items() if k in slot)
         or slot["grade"] != grade
     ):
         raise ValueError(f"summary disagrees with {path.name}")
-    game = Expedition(world, task, spec["trial"], spec["element"], rotation)
     loss = first_loss(game, commands) if not grade["passed"] else None
     return dict(result, log=path.name, grade=grade, first_loss=loss)
 
@@ -153,7 +165,16 @@ def _directory(world, path):
         if status in ("not_run", "interrupted", "invalid"):
             yield {
                 k: slot.get(k)
-                for k in ("task", "element", "trial", "rotation", "status")
+                for k in (
+                    "task",
+                    "element",
+                    "trial",
+                    "rotation",
+                    "status",
+                    "protocol",
+                    "assay_shift",
+                )
+                if k in slot
             }
             continue
         if status not in ("passed", "failed"):
@@ -180,8 +201,23 @@ def diagnose(world, path):
     reasons = Counter(
         row["first_loss"]["reason"] for row in episodes if row.get("first_loss")
     )
+    protocols = {row.get("protocol", PROTOCOL) for row in episodes}
+    if len(protocols) != 1 or not protocols <= {PROTOCOL, ASSAY_PROTOCOL}:
+        raise ValueError("unknown or mixed run protocols")
+    protocol = protocols.pop()
+    extra = {}
+    if protocol == ASSAY_PROTOCOL:
+        completed = [r for r in episodes if "grade" in r]
+        configurations = {
+            (row["model"], row["structured"], row["temperature"], row["max_tokens"])
+            for row in completed
+        }
+        if len(configurations) > 1:
+            raise ValueError("mixed assay model settings")
+        extra["assay_cycle"] = summarize(completed)
     return {
-        "protocol": PROTOCOL,
+        **extra,
+        "protocol": protocol,
         "world_sha256": world["digest"],
         "planned": len(episodes),
         "verified": counts["passed"] + counts["failed"],
@@ -217,6 +253,8 @@ def render(report):
         lines.append(
             f"Excluded {counts['interrupted']} interrupted · {counts['invalid']} invalid · {counts['not_run']} unrun"
         )
+    if "assay_cycle" in report:
+        lines.append(format_summary(report["assay_cycle"], report["episodes"]))
     if not counts["failed"]:
         return "\n".join(lines)
     if counts["failed"] > 1:
